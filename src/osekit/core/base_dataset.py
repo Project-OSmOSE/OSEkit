@@ -311,15 +311,15 @@ class BaseDataset[TData: BaseData, TFile: BaseFile](Event, ABC):
         name: str | None = None,
         **kwargs: Any,
     ) -> Self:
-        """Create a ``BaseDataset`` from ``Event``s.
+        """Create a ``BaseDataset`` from events.
 
         Each ``Event`` from the ``events`` collection will be turned into a data of the dataset,
-        and will be linked to the ``File``s from the ``files`` list it overlaps with.
+        and will be linked to the files from the ``files`` list it overlaps with.
 
         Parameters
         ----------
         events: list[tuple[Event, list[TFile]]]
-            ``Event``s from which the ``Data`` objects are created.
+            Events from which the ``Data`` objects are created.
             If it is a ``list[tuple[Event, list[TFile]]]``, the list of ``TFile`` in
             each tuple represent the files that overlap with that event in that tuple.
             If it is a ``list[Event]``, all files from the ``files`` list will be used
