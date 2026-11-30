@@ -1,7 +1,7 @@
 .. _example_from_events:
 
-Accessing audio data between arbitrary timestamps
-=================================================
+Using auxiliary timestamped data to manipulate audio data
+=========================================================
 
 In this example, we want to access the audio data on specific time regions specified in an external file.
 
