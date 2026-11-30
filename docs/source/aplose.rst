@@ -35,6 +35,9 @@ The :class:`osekit.core.detection.Detection` class inherits from the :class:`ose
     # Find all SpectroData in which detection appear:
     positive_spectrograms = SpectroDataset([sd for sd in spectro_dataset.data if sd.overlaps(detection)])
 
+.. note::
+    You can go even further and directly access the audio data on the basis of the detection timestamps. See the :ref:`example_from_events` examples for more info.
+
 Plotting a detection
 ^^^^^^^^^^^^^^^^^^^^
 
