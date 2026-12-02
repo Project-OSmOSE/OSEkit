@@ -34,3 +34,16 @@ updates:
       gh-actions:
         patterns:
           - "*"
+
+
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "Europe/Paris"
+    groups:
+      pre-commit:
+        patterns:
+          - "*"
