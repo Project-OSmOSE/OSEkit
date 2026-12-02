@@ -371,8 +371,8 @@ class Event:
         lock_to_base_events: bool
             Output events are of the given ``duration`` duration, ranging from ``begin`` to ``end``.
             If ``lock_to_base_events`` is ``True``, the ``begin`` timestamp of output events
-             that would start in-between base events is delayed to the ``begin`` of the next
-             base event.
+            that would start in-between base events is delayed to the ``begin`` of the next
+            base event.
 
         Returns
         -------
