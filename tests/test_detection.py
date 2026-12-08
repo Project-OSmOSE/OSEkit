@@ -27,6 +27,7 @@ def sample_detection() -> Detection:
     return Detection(
         metadata=DetectionMetaData(
             detection_id=35173,
+            base_id=None,
             comments="He's a sneaky, sneaky dog friend",
             filename="its_teasy",
             phase="ANNOTATION",
@@ -799,3 +800,16 @@ def test_detection_plot_with_label_adds_patch_and_text(
 
     text = custom_axes.texts[0]
     assert text.get_fontsize() == label_kwargs["text_kwargs"]["fontsize"]
+
+
+def test_detection_metadata_parameters_are_optional() -> None:
+    empty_mt = DetectionMetaData()
+    for field in (
+        "project",
+        "filename",
+        "detection_id",
+        "base_id",
+        "comments",
+        "phase",
+    ):
+        assert getattr(empty_mt, field) is None
