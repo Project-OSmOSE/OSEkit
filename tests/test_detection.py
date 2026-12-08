@@ -27,7 +27,6 @@ def sample_detection() -> Detection:
     return Detection(
         metadata=DetectionMetaData(
             detection_id=35173,
-            base_id=None,
             comments="He's a sneaky, sneaky dog friend",
             filename="its_teasy",
             phase="ANNOTATION",
