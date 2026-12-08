@@ -469,10 +469,16 @@ def test_event_begin_end_updates(
     ("begin", "end", "expected"),
     [
         pytest.param(
-            Timestamp("2024-01-02 00:00:00"),
-            Timestamp("2024-01-01 00:00:00"),
+            Timestamp("00:01"),
+            Timestamp("00:00"),
             pytest.raises(ValueError, match=r"`end`.*must be greater than `begin`.*"),
             id="begin_after_end",
+        ),
+        pytest.param(
+            "00:00:00",
+            "00:00:10",
+            pytest.raises(TypeError, match=r"forget to cast"),
+            id="non_timestamp_parameters",
         ),
     ],
 )
