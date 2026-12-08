@@ -275,12 +275,12 @@ class DetectionMetaData:
 
     """
 
-    project: str | None
-    filename: str | None
-    detection_id: int | None
-    base_id: int | None
-    comments: str | None
-    phase: Literal["ANNOTATION", "VERIFICATION"] | None
+    project: str | None = None
+    filename: str | None = None
+    detection_id: int | None = None
+    base_id: int | None = None
+    comments: str | None = None
+    phase: Literal["ANNOTATION", "VERIFICATION"] | None = None
 
     def to_dict(self) -> dict:
         """Return a serialized dictionary representation of the detection metadata.
