@@ -39,6 +39,7 @@ class Event:
         """Initialize an Event instance with a beginning and an end."""
         self.begin = begin
         self.end = end
+        self._validate()
 
     @property
     def begin(self) -> Timestamp:
@@ -68,6 +69,17 @@ class Event:
     def duration(self) -> Timedelta:
         """Duration of the event."""
         return self.end - self.begin
+
+    def _validate(self) -> None:
+        try:
+            _ = self.duration
+        except TypeError as e:
+            msg = (
+                "Did you forget to cast the begin and end parameters"
+                "to pandas.Timestamp?"
+            )
+            e.add_note(msg)
+            raise
 
     @property
     def key(self) -> int:
