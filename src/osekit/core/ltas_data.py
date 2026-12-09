@@ -19,7 +19,7 @@ and each part is replaced with an average of the stft performed within it.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from scipy.signal import ShortTimeFFT
@@ -57,9 +57,10 @@ class LTASData(SpectroData):
     def __init__(
         self,
         items: list[SpectroItem] | None = None,
-        audio_data: AudioData = None,
+        audio_data: AudioData | None = None,
         begin: Timestamp | None = None,
         end: Timestamp | None = None,
+        name: str | None = None,
         fft: ShortTimeFFT | None = None,
         db_ref: float | None = None,
         v_lim: tuple[float, float] | None = None,
@@ -106,6 +107,7 @@ class LTASData(SpectroData):
             audio_data=audio_data,
             begin=begin,
             end=end,
+            name=name,
             fft=ltas_fft,
             db_ref=db_ref,
             v_lim=v_lim,
@@ -179,6 +181,7 @@ class LTASData(SpectroData):
         audio_data = spectro_data.audio_data
         begin = spectro_data.begin
         end = spectro_data.end
+        name = spectro_data.name
         fft = spectro_data.fft
         db_ref = spectro_data.db_ref
         v_lim = spectro_data.v_lim
@@ -188,6 +191,7 @@ class LTASData(SpectroData):
             audio_data=audio_data,
             begin=begin,
             end=end,
+            name=name,
             fft=fft,
             nb_time_bins=nb_time_bins,
             db_ref=db_ref,
@@ -203,7 +207,8 @@ class LTASData(SpectroData):
         v_lim: tuple[float, float] | None = None,
         colormap: str | None = None,
         nb_time_bins: int = 1920,
-    ) -> SpectroData:
+        **kwargs: Any,
+    ) -> LTASData:
         """Instantiate a ``SpectroData`` object from an ``AudioData`` object.
 
         Parameters
@@ -220,11 +225,13 @@ class LTASData(SpectroData):
         nb_time_bins: int
             The maximum number of windows over which the audio will be split to perform
             Defaulted to ``1920``.
+        kwargs: dict
+            Additionnal kwargs to pass to the LTASData constructor.
 
         Returns
         -------
         LTASData:
-            The ``SpectroData`` object.
+            The ``LTASData`` object.
 
         """
         return cls(
@@ -235,6 +242,7 @@ class LTASData(SpectroData):
             v_lim=v_lim,
             colormap=colormap,
             nb_time_bins=nb_time_bins,
+            **kwargs,
         )
 
     def to_dict(self, *, embed_sft: bool = True) -> dict:
