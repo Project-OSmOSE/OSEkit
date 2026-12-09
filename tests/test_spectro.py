@@ -1431,6 +1431,49 @@ def test_ltas_dataset() -> None:
         assert ltas_dataset.nb_time_bins == new_nb_time_bins
 
 
+def test_ltas_from_files(
+    tmp_path: Path,
+    audio_files: tuple[list[AudioFile], ...],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    audio_files, _ = audio_files
+    ad = AudioData.from_files(audio_files)
+
+    fft = ShortTimeFFT(hamming(1024), 512, ad.sample_rate)
+    adapted_fft = ShortTimeFFT(fft.win, len(fft.win), fft.fs)
+
+    v_lim = (0.0, 120.0)
+    nb_time_bins = 1000
+    name = "cool"
+
+    ltas = LTASData.from_audio_data(
+        data=ad,
+        fft=fft,
+        v_lim=v_lim,
+        nb_time_bins=nb_time_bins,
+        name=name,
+    )
+
+    def mocked_get_value(*args, **kwargs) -> np.ndarray:
+        return np.empty(ltas.shape)
+
+    monkeypatch.setattr(LTASData, "get_value", mocked_get_value)
+
+    ltas.write(folder=tmp_path)
+
+    ltas_file = SpectroFile(tmp_path / f"{ltas.name}.npz", begin=ltas.begin)
+
+    ltas_recovered = LTASData.from_files(files=[ltas_file], name=ltas.name)
+
+    assert ltas.audio_data == ad
+    assert np.array_equal(ltas_recovered.fft.win, adapted_fft.win)
+    assert ltas_recovered.fft.hop == adapted_fft.hop
+    assert ltas_recovered.fft.fs == adapted_fft.fs
+    assert ltas_recovered.v_lim == v_lim
+    assert ltas_recovered.name == name
+    assert ltas_recovered.nb_time_bins == nb_time_bins
+
+
 @pytest.mark.parametrize(
     "audio_files",
     [{"date_begin": Timestamp("2020-01-01 00:00:00", tz="UTC")}],
@@ -1601,10 +1644,10 @@ def test_spectrodataset_scale(
 
     sds = SpectroDataset(data=[sd], scale=scale)
 
-    def mock_plot(*args: list[...], **kwargs: dict) -> None:
+    def mock_plot(*args: list, **kwargs: dict) -> None:
         assert kwargs["scale"] == scale
 
-    def mock_empty_method(*args: list[...], **kwargs: dict) -> None:
+    def mock_empty_method(*args: list, **kwargs: dict) -> None:
         return
 
     monkeypatch.setattr(SpectroData, "plot", mock_plot)
