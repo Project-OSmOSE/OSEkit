@@ -75,7 +75,7 @@ class Event:
             _ = self.duration
         except TypeError as e:
             msg = (
-                "Did you forget to cast the begin and end parameters"
+                "Did you forget to cast the begin and end parameters "
                 "to pandas.Timestamp?"
             )
             e.add_note(msg)
