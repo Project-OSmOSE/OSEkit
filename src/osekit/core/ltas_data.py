@@ -19,12 +19,13 @@ and each part is replaced with an average of the stft performed within it.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Self
 
 import numpy as np
 from scipy.signal import ShortTimeFFT
 
 from osekit.core.spectro_data import SpectroData
+from osekit.core.spectro_file import SpectroFile
 from osekit.utils.multiprocess import multiprocess
 
 if TYPE_CHECKING:
@@ -315,3 +316,52 @@ class LTASData(SpectroData):
         mfft = fft.mfft
         hop = win.shape[0]
         return ShortTimeFFT(win=win, hop=hop, fs=fs, mfft=mfft)
+
+    @classmethod
+    def from_files(
+        cls,
+        files: list[SpectroFile],
+        begin: Timestamp | None = None,
+        end: Timestamp | None = None,
+        name: str | None = None,
+        **kwargs: Any,
+    ) -> Self:
+        """Return a ``LTASData`` object from a list of ``SpectroFiles``.
+
+        Parameters
+        ----------
+        files: list[SpectroFile]
+            List of ``SpectroFiles`` containing the data.
+        begin: Timestamp | None
+            Begin of the data object.
+            Defaulted to the begin of the first file.
+        end: Timestamp | None
+            End of the data object.
+            Defaulted to the end of the last file.
+        name: str | None
+            Name of the exported files.
+        kwargs
+            Keyword arguments that are passed to the ``cls`` constructor.
+
+            colormap: str
+            Colormap to use for plotting the spectrogram.
+
+        Returns
+        -------
+        LTASData:
+            The ``LTASData`` instance.
+            The ``nb_time_bins`` will be inferred from the files values.
+
+        """
+        sd = SpectroData.from_files(
+            files=files,
+            begin=begin,
+            end=end,
+            name=name,
+            **kwargs,
+        )
+        nb_time_bins = sum(len(f.time) for f in files)
+        return cls.from_spectro_data(
+            spectro_data=sd,
+            nb_time_bins=nb_time_bins,
+        )

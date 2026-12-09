@@ -857,7 +857,7 @@ class SpectroData(BaseData[SpectroItem, SpectroFile]):
         end: Timestamp | None = None,
         name: str | None = None,
         **kwargs,
-    ) -> SpectroData:
+    ) -> Self:
         """Return a ``SpectroData`` object from a list of ``SpectroFiles``.
 
         Parameters
