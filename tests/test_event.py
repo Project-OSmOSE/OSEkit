@@ -448,7 +448,7 @@ def test_event_begin_end_updates(
     event: Event,
     updated_begin: Timestamp | None,
     updated_end: Timestamp | None,
-    expected: Event,
+    expected: AbstractContextManager[Event],
 ) -> None:
     def update_event(
         cool_event: Event,
