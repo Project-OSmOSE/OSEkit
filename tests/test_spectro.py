@@ -1326,10 +1326,13 @@ def test_ltas(audio_files: tuple[list[AudioFile], None], tmp_path: Path) -> None
     sd = SpectroData.from_audio_data(
         data=ad,
         fft=ShortTimeFFT(hamming(1024), 512, ad.sample_rate),
+        name="cool_spectro",
     )
 
     nb_time_bins = 4
     ltas = LTASData.from_spectro_data(spectro_data=sd, nb_time_bins=nb_time_bins)
+
+    assert ltas.name == sd.name
 
     assert ltas.fft.hop == ltas.fft.win.shape[0]
     assert ltas.shape == (sd.shape[0], nb_time_bins)
