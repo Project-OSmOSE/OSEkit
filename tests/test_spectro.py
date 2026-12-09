@@ -1320,6 +1320,39 @@ def test_spectrodata_split_from_files(
     )
 
 
+def test_ltas_from_ad(
+    audio_files: tuple[list[AudioFile], None], tmp_path: Path
+) -> None:
+    audio_files, _ = audio_files
+    ad = AudioData.from_files(audio_files)
+
+    fft = ShortTimeFFT(hamming(1024), 512, ad.sample_rate)
+    adapted_fft = ShortTimeFFT(fft.win, len(fft.win), fft.fs)
+
+    v_lim = (0.0, 120.0)
+    colormap = "inferno"
+    nb_time_bins = 1000
+    name = "cool"
+
+    ltas = LTASData.from_audio_data(
+        data=ad,
+        fft=fft,
+        v_lim=v_lim,
+        colormap=colormap,
+        nb_time_bins=nb_time_bins,
+        name=name,
+    )
+
+    assert ltas.audio_data is ad
+    assert np.array_equal(ltas.fft.win, adapted_fft.win)
+    assert ltas.fft.hop == adapted_fft.hop
+    assert ltas.fft.fs == adapted_fft.fs
+    assert ltas.v_lim == v_lim
+    assert ltas.colormap == colormap
+    assert ltas.nb_time_bins == nb_time_bins
+    assert ltas.name == name
+
+
 def test_ltas(audio_files: tuple[list[AudioFile], None], tmp_path: Path) -> None:
     audio_files, _ = audio_files
     ad = AudioData.from_files(audio_files)
