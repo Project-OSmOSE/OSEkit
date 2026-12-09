@@ -466,17 +466,26 @@ def test_event_begin_end_updates(
 
 
 @pytest.mark.parametrize(
-    ("begin", "end"),
+    ("begin", "end", "expected"),
     [
         pytest.param(
-            Timestamp("2024-01-02 00:00:00"),
-            Timestamp("2024-01-01 00:00:00"),
+            Timestamp("00:01"),
+            Timestamp("00:00"),
+            pytest.raises(ValueError, match=r"`end`.*must be greater than `begin`.*"),
             id="begin_after_end",
+        ),
+        pytest.param(
+            "00:00:00",
+            "00:00:10",
+            pytest.raises(TypeError, match=r"forget to cast"),
+            id="non_timestamp_parameters",
         ),
     ],
 )
-def test_event_errors(begin: Timestamp, end: Timestamp) -> None:
-    with pytest.raises(ValueError, match=r"`end`.*must be greater than `begin`.*"):
+def test_event_errors(
+    begin: Timestamp, end: Timestamp, expected: AbstractContextManager
+) -> None:
+    with expected:
         Event(begin=begin, end=end)
 
 
