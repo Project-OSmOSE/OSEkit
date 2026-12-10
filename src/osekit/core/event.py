@@ -6,6 +6,7 @@ import bisect
 import copy
 import os
 from dataclasses import dataclass, field
+from itertools import accumulate
 from operator import attrgetter
 from typing import TYPE_CHECKING, TypeVar
 
@@ -181,17 +182,27 @@ class Event:
 
         """
         sorted_base_events = sorted(base_events, key=attrgetter("begin", "end"))
-        base_begin_list = [event.begin for event in sorted_base_events]
+        base_begins = [event.begin for event in sorted_base_events]
+
+        base_ends_cumulative_max = list(
+            accumulate((event.end for event in sorted_base_events), max)
+        )
 
         output = []
 
         for event in events:
-            stop = bisect.bisect(a=base_begin_list, x=event.end)
-
+            low = bisect.bisect_right(base_ends_cumulative_max, event.begin)
+            high = bisect.bisect_right(base_begins, event.end)
             output.append(
-                (event, event.get_overlapping_events(sorted_base_events[:stop]))
+                (
+                    event,
+                    [
+                        base
+                        for base in sorted_base_events[low:high]
+                        if base is not event and event.overlaps(base)
+                    ],
+                ),
             )
-
         return output
 
     @classmethod
