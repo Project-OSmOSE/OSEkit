@@ -6,6 +6,7 @@ import bisect
 import copy
 import os
 from dataclasses import dataclass, field
+from itertools import accumulate
 from operator import attrgetter
 from typing import TYPE_CHECKING, TypeVar
 
@@ -181,17 +182,27 @@ class Event:
 
         """
         sorted_base_events = sorted(base_events, key=attrgetter("begin", "end"))
-        base_begin_list = [event.begin for event in sorted_base_events]
+        base_begins = [event.begin for event in sorted_base_events]
+
+        base_ends_cumulative_max = list(
+            accumulate((event.end for event in sorted_base_events), max)
+        )
 
         output = []
 
         for event in events:
-            stop = bisect.bisect(a=base_begin_list, x=event.end)
-
+            low = bisect.bisect_right(base_ends_cumulative_max, event.begin)
+            high = bisect.bisect_right(base_begins, event.end)
             output.append(
-                (event, event.get_overlapping_events(sorted_base_events[:stop]))
+                (
+                    event,
+                    [
+                        base
+                        for base in sorted_base_events[low:high]
+                        if base is not event and event.overlaps(base)
+                    ],
+                ),
             )
-
         return output
 
     @classmethod
@@ -225,28 +236,48 @@ class Event:
         True
 
         """
+        if not events:
+            return []
+
         events = sorted(
             events,
             key=lambda event: (event.begin, -1 * event.duration),
         )
-        concatenated_events = []
-        for event in events:
-            concatenated_events.append(event)
-            overlapping_events = event.get_overlapping_events(events)
-            if not overlapping_events:
-                continue
-            kept_overlapping_event = max(overlapping_events, key=lambda item: item.end)
-            if kept_overlapping_event.end > event.end:
-                event.end = kept_overlapping_event.begin
+        nb_events = len(events)
+
+        result = []
+        current = events[0]
+        next_idx = 1
+
+        while current:
+            result.append(current)
+            current_begin, current_end = current.begin, current.end
+
+            kept = None
+            kept_end = current_end
+            idx = next_idx
+
+            while idx < nb_events and (other := events[idx]).begin < current_end:
+                other_end = other.end
+                if other_end > current_begin:
+                    if other_end > kept_end:
+                        kept, kept_end = other, other_end
+                else:
+                    result.append(other)
+                idx += 1
+
+            next_idx = idx
+
+            if kept:
+                current.end = kept.begin
+                current = kept
+            elif next_idx < nb_events:
+                current = events[next_idx]
+                next_idx += 1
             else:
-                kept_overlapping_event = None
-            for dismissed_event in (
-                event2
-                for event2 in overlapping_events
-                if event2 is not kept_overlapping_event
-            ):
-                events.remove(dismissed_event)
-        return concatenated_events
+                current = None
+
+        return result
 
     @classmethod
     def fill_gaps(
