@@ -193,18 +193,18 @@ class ConfidenceIndicator:
 
     Parameters
     ----------
-    label: str
+    label: str|None
         Name of the level of confidence.
-    level: int
+    level: float
         Level of confidence of the detection.
-    maximum_level: int
+    maximum_level: float
         Maximum level of confidence authorized in the project.
 
     """
 
-    label: str
-    level: int
-    maximum_level: int
+    label: str | None
+    level: float
+    maximum_level: float
 
     def __post_init__(self) -> None:
         """Check the validity of the level and maximum level values."""
@@ -216,17 +216,19 @@ class ConfidenceIndicator:
             raise ValueError(msg)
 
     @classmethod
-    def from_relative_level_string(cls, label: str, relative_level_string: str) -> Self:
+    def from_string(cls, label: str, level: str) -> Self:
         """Return a ``ConfidenceIndicator`` from a string representing its level.
 
         Parameters
         ----------
         label: str
             Name of the level of confidence.
-        relative_level_string: str
-            Level of confidence relative to the maximum level available.
-            Should be formatted as ``n/m``, where ``n`` is the level of confidence
-            of the detection and ``m`` is the maximum level available in the project.
+        level: str
+            Level of confidence.
+            It can either be relative to the maximum level available (it should be
+            formatted as ``n/m``, where ``n`` is the level of confidence of the
+            detection and ``m`` is the maximum level available in the project) or
+            expressed as a float between 0 and 1.
 
         Returns
         -------
@@ -234,9 +236,40 @@ class ConfidenceIndicator:
             The confidence indicator parsed from the input string.
 
         """
-        level, maximum_level = map(int, relative_level_string.split("/"))
+        if not label:
+            label = None
+        if "/" in level:
+            confidence, max_confidence = cls.level_from_relative_level_string(level)
+        else:
+            confidence = float(level)
+            max_confidence = 1.0
 
-        return cls(label=label, level=level, maximum_level=maximum_level)
+        return cls(
+            label=label,
+            level=confidence,
+            maximum_level=max_confidence,
+        )
+
+    @staticmethod
+    def level_from_relative_level_string(
+        relative_level_string: str,
+    ) -> tuple[float, float]:
+        """Return a confidence level from a relative string representation.
+
+        Parameters
+        ----------
+        relative_level_string: str
+            Level of confidence relative to the maximum level available.
+            Should be formatted as ``n/m``, where ``n`` is the level of confidence
+            of the detection and ``m`` is the maximum level available in the project.
+
+        Returns
+        -------
+        tuple[float,float]
+            The confidence level and max confidence level.
+
+        """
+        return tuple(map(float, relative_level_string.split("/")))
 
     def to_dict(self) -> dict:
         """Return a serialized dictionary representation of the confidence indicator.
@@ -578,11 +611,12 @@ class Detection(Event):
         )
 
         confidence_indicator = (
-            ConfidenceIndicator.from_relative_level_string(
+            ConfidenceIndicator.from_string(
                 label=str(row.get("confidence_indicator_label")),
-                relative_level_string=str(row.get("confidence_indicator_level")),
+                level=str(row.get("confidence_indicator_level")),
             )
             if row.get("confidence_indicator_label")
+            or row.get("confidence_indicator_level")
             else None
         )
 

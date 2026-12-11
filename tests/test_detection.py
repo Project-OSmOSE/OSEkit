@@ -214,8 +214,8 @@ def test_confidence_indicator_value_check(
             id="correct_levels",
         ),
         pytest.param(
-            None,
-            0.2,
+            "",
+            "0.2",
             nullcontext(
                 ConfidenceIndicator(
                     label=None,
@@ -233,15 +233,15 @@ def test_confidence_indicator_value_check(
         ),
     ],
 )
-def test_confidence_indicator_from_relative_level_string(
+def test_confidence_indicator_from_string(
     label: str,
     relative_level_string: str,
     expectation: AbstractContextManager,
 ) -> None:
     with expectation as e:
-        ci = ConfidenceIndicator.from_relative_level_string(
+        ci = ConfidenceIndicator.from_string(
             label=label,
-            relative_level_string=relative_level_string,
+            level=relative_level_string,
         )
 
         assert ci.label == e.label
