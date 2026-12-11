@@ -249,6 +249,10 @@ def test_confidence_indicator_from_string(
         assert ci.maximum_level == e.maximum_level
 
 
+def test_confidence_level_from_relative_str() -> None:
+    assert ConfidenceIndicator.level_from_relative_level_string("3/9") == (3.0, 9.0)
+
+
 def test_detections_from_csv(caplog: LogCaptureFixture) -> None:
     with caplog.at_level(logging.WARNING):
         detections = Detection.from_csv(
