@@ -214,6 +214,18 @@ def test_confidence_indicator_value_check(
             id="correct_levels",
         ),
         pytest.param(
+            "",
+            "0.2",
+            nullcontext(
+                ConfidenceIndicator(
+                    label=None,
+                    level=0.2,
+                    maximum_level=1,
+                ),
+            ),
+            id="float_level",
+        ),
+        pytest.param(
             "cool",
             "4/2",
             pytest.raises(ValueError, match=r"level 4.*higher.*maximum level 2"),
@@ -221,20 +233,24 @@ def test_confidence_indicator_value_check(
         ),
     ],
 )
-def test_confidence_indicator_from_relative_level_string(
+def test_confidence_indicator_from_string(
     label: str,
     relative_level_string: str,
     expectation: AbstractContextManager,
 ) -> None:
     with expectation as e:
-        ci = ConfidenceIndicator.from_relative_level_string(
+        ci = ConfidenceIndicator.from_string(
             label=label,
-            relative_level_string=relative_level_string,
+            level=relative_level_string,
         )
 
         assert ci.label == e.label
         assert ci.level == e.level
         assert ci.maximum_level == e.maximum_level
+
+
+def test_confidence_level_from_relative_str() -> None:
+    assert ConfidenceIndicator.level_from_relative_level_string("3/9") == (3.0, 9.0)
 
 
 def test_detections_from_csv(caplog: LogCaptureFixture) -> None:
@@ -244,14 +260,14 @@ def test_detections_from_csv(caplog: LogCaptureFixture) -> None:
         )
 
     # Failed parsed line should be logged (weak comment at idx 10)
-    assert "[10]" in caplog.text
+    assert "[11]" in caplog.text
 
     minimal_detection = next(d for d in detections if d.label is None)
     detections = [d for d in detections if d is not minimal_detection]
 
     # All records should be loaded
     assert minimal_detection is not None
-    assert len(detections) == 9
+    assert len(detections) == 10
     assert all(a.metadata.project == "great_tit" for a in detections)
 
     # Two distinct annotated files
@@ -330,6 +346,16 @@ def test_detections_from_csv(caplog: LogCaptureFixture) -> None:
     # Non-specified confidence indicator should be None
     detection = next(d for d in detections if d.metadata.detection_id == 586673)
     assert detection.confidence_indicator is None
+
+    # Confidence level parsed as n/MAX
+    detection = next(d for d in detections if d.metadata.detection_id == 586656)
+    assert detection.confidence_indicator.level == 1
+    assert detection.confidence_indicator.maximum_level == 1
+
+    # Confidence level parsed as a float
+    detection = next(d for d in detections if d.metadata.detection_id == 586658)
+    assert detection.confidence_indicator.level == 0.2
+    assert detection.confidence_indicator.maximum_level == 1
 
     # Minimum required parameters detection
     assert minimal_detection.metadata is None
