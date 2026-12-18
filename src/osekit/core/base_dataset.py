@@ -21,6 +21,7 @@ from osekit.core.base_data import BaseData
 from osekit.core.base_file import BaseFile
 from osekit.core.event import Event
 from osekit.core.json_serializer import deserialize_json, serialize_json
+from osekit.utils.shared_objects import dict_registry
 
 if TYPE_CHECKING:
     import pytz
@@ -248,12 +249,15 @@ class BaseDataset[TData: BaseData, TFile: BaseFile](Event, ABC):
 
         """
         self._check_duplicate_data_names()
-        return {
-            "data": {str(d): d.to_dict() for d in self.data},
-            "name": self._name,
-            "suffix": self.suffix,
-            "folder": self.folder,
-        }
+        with dict_registry() as shared:
+            output = {
+                "data": {str(d): d.to_dict() for d in self.data},
+                "name": self._name,
+                "suffix": self.suffix,
+                "folder": self.folder,
+            }
+        output["shared"] = shared.table
+        return output
 
     @classmethod
     def from_dict(cls, dictionary: dict) -> Self:
@@ -270,7 +274,8 @@ class BaseDataset[TData: BaseData, TFile: BaseFile](Event, ABC):
             The deserialized ``BaseDataset``.
 
         """
-        data = cls._data_from_dict(dictionary["data"])
+        with dict_registry(table=dictionary.get("shared")):
+            data = cls._data_from_dict(dictionary["data"])
         name = dictionary["name"]
         suffix = dictionary["suffix"]
         folder = dictionary["folder"]
