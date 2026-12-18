@@ -37,6 +37,7 @@ class AudioData(BaseData[AudioItem, AudioFile]):
     """
 
     item_cls = AudioItem
+    file_cls = AudioFile
 
     def __init__(
         self,

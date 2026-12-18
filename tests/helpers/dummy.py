@@ -24,6 +24,7 @@ class DummyItem(BaseItem[DummyFile]): ...
 
 class DummyData(BaseData[DummyItem, DummyFile]):
     item_cls = DummyItem
+    file_cls = DummyFile
 
     def write(self, folder: Path, *, link: bool = False) -> None: ...
 
