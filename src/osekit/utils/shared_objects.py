@@ -4,10 +4,26 @@ This registry can be used to serialize only once a shared object, e.g. the
 FFT of SpectroData objects or the AudioFile(s) of AudioData objects.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from contextvars import ContextVar
 
-_registry: ContextVar["SharedObjects|None"] = ContextVar("shared", default=None)
+registry: ContextVar["SharedObjects|None"] = ContextVar("shared", default=None)
+
+
+@contextmanager
+def dict_registry(table: dict | None = None) -> Generator["SharedObjects", None, None]:
+    """Set the registry for shared objects serialization.
+
+    Parameters
+    ----------
+    table: dict|None=None
+        The serialized dictionary to be deserialized.
+
+    """
+    shared = SharedObjects(table=table)
+    registry.set(shared)
+    yield shared
 
 
 class SharedObjects:
@@ -35,7 +51,7 @@ class SharedObjects:
         if (kind, obj) not in self._keys:
             # Avoid issue with different objs that have the same str representation
             key = str(len(self._keys))
-            self._keys[(kind, key)] = obj
+            self._keys[(kind, obj)] = key
 
             # Add obj to the registry: Only one to_dict() per shared object
             # TODO: make an interface for a clearer hint for obj
