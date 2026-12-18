@@ -22,8 +22,11 @@ def dict_registry(table: dict | None = None) -> Generator["SharedObjects", None,
 
     """
     shared = SharedObjects(table=table)
-    registry.set(shared)
-    yield shared
+    token = registry.set(shared)
+    try:
+        yield shared
+    finally:
+        registry.reset(token)
 
 
 class SharedObjects:
