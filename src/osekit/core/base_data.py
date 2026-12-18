@@ -22,6 +22,7 @@ from osekit.config import (
 from osekit.core.base_file import BaseFile
 from osekit.core.base_item import BaseItem
 from osekit.core.event import Event
+from osekit.utils.shared_objects import registry
 
 TItem = TypeVar("TItem", bound=BaseItem)
 TFile = TypeVar("TFile", bound=BaseFile)
@@ -182,10 +183,20 @@ class BaseData[TItem: BaseItem, TFile: BaseFile](Event, ABC):
             The serialized dictionary representing the ``BaseData``.
 
         """
+        reg = registry.get()
+        files = (
+            {str(f): f.to_dict() for f in self.files}
+            if reg
+            is None  # Call to_dict with a decorator to set a "shared" key in the registry
+            else [
+                reg.dump(f)
+                for f in sorted(self.files, key=lambda f: (f.begin, str(f.path)))
+            ]
+        )
         return {
             "begin": self.begin.strftime(TIMESTAMP_FORMAT_AUDIO_FILE),
             "end": self.end.strftime(TIMESTAMP_FORMAT_AUDIO_FILE),
-            "files": {str(f): f.to_dict() for f in self.files},
+            "files": files,
         }
 
     @classmethod
@@ -209,9 +220,14 @@ class BaseData[TItem: BaseItem, TFile: BaseFile](Event, ABC):
             The deserialized ``BaseData``.
 
         """
-        files = [
-            cls._make_file(file_dict=file) for file in dictionary["files"].values()
-        ]
+        raw = dictionary["files"]
+        if isinstance(raw, dict):
+            files = [cls._make_file(file_dict=file) for file in raw.values()]
+        else:
+            reg = registry.get()
+            files = [
+                reg.load(cls.file_cls.__name__, key, cls._make_file) for key in raw
+            ]
         begin = Timestamp(dictionary["begin"])
         end = Timestamp(dictionary["end"])
         return cls._from_base_dict(

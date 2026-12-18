@@ -45,6 +45,7 @@ class SpectroData(BaseData[SpectroItem, SpectroFile]):
     """
 
     item_cls = SpectroItem
+    file_cls = SpectroFile
 
     def __init__(
         self,
